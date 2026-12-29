@@ -9,7 +9,7 @@
 
 Use a model name with `scrape_search` to find sneakers. Pass the product URLs to `scrape_products` to inspect specific releases.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-goat-com-fashion-apparel) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/goat-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-goat-com-fashion-apparel) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/goat-scraper.md)
 
 ## Choose a function
 
@@ -32,6 +32,108 @@ poetry run python run.py scrape_search '{"query": "QUERY", "max_pages": 1}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_search`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {"type": "string"},
+      "status": {"type": "string"},
+      "slug": {"type": "string"},
+      "title": {"type": "string"},
+      "pictureUrl": {"type": "string"},
+      "inStock": {"type": "boolean"},
+      "category": {"type": "string"},
+      "productType": {"type": "string"},
+      "brandName": {"type": "string"},
+      "gender": {"type": "string"},
+      "releaseDate": {
+        "type": ["object", "null"],
+        "properties": {"seconds": {"type": "integer"}, "nanos": {"type": "integer"}}
+      },
+      "localizedRetailPriceCents": {
+        "type": ["object", "null"],
+        "properties": {
+          "amountCents": {"type": "integer"},
+          "currency": {"type": "string"}
+        }
+      },
+      "variantsList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productCondition": {"type": "integer"},
+            "boxCondition": {"type": "integer"},
+            "size": {
+              "type": "object",
+              "properties": {
+                "gender": {"type": "integer"},
+                "sizeUnit": {"type": "integer"},
+                "size": {"type": "string"},
+                "displayName": {"type": "string"}
+              }
+            },
+            "localizedLowestPriceCents": {
+              "type": "object",
+              "properties": {
+                "amountCents": {"type": "integer"},
+                "currency": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_products</code> · brandName, color, designer, details</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "brandName": {"type": "string"},
+      "color": {"type": "string"},
+      "designer": {"type": "string"},
+      "details": {"type": ["string", "null"]},
+      "forAuction": {"type": ["boolean", "null"]},
+      "id": {"type": "integer"},
+      "internalShot": {"type": "string"},
+      "maximumOfferCents": {"type": ["integer", "null"]},
+      "midsole": {"type": ["string", "null"]},
+      "minimumOfferCents": {"type": ["integer", "null"]},
+      "name": {"type": "string"},
+      "productCategory": {"type": "string"},
+      "productType": {"type": "string"},
+      "silhouette": {"type": "string"},
+      "sizeBrand": {"type": "string"},
+      "sizeRange": {"type": "array", "items": {"type": "number"}},
+      "sku": {"type": "string"},
+      "slug": {"type": "string"},
+      "specialDisplayPriceCents": {"type": ["integer", "null"]},
+      "specialType": {"type": "string"},
+      "status": {"type": "string"},
+      "upperMaterial": {"type": "string"}
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
